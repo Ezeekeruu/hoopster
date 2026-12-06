@@ -783,11 +783,12 @@ function checkHoopScore(prevY) {
     const { hx, hy } = getHoopCenter();
     const dx = ball.x - hx;
 
-    if (Math.abs(dx) >= RIM_RADIUS - 12) return false;
+    if (Math.abs(dx) >= RIM_RADIUS - 6) return false;
     if (ball.vy <= 0) return false;
 
-    // Require a real downward crossing of the rim plane — no proximity-only makes.
-    if (prevY <= hy && ball.y >= hy) {
+    // Forgiving rim-plane crossing: full crossing this frame, or entering
+    // the mouth while falling (covers fast balls + moving-hoop jitter).
+    if ((prevY <= hy && ball.y >= hy) || (prevY <= hy + 8 && ball.y >= hy - 4 && ball.y <= hy + BALL_RADIUS)) {
         scoring = true;
         scoringStart = performance.now();
         return true;
